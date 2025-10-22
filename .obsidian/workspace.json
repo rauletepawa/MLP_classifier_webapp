@@ -1,0 +1,221 @@
+{
+  "main": {
+    "id": "c28227a69df726e5",
+    "type": "split",
+    "children": [
+      {
+        "id": "bd3ac7ee5181008e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e243386779dfabd4",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ToDo.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "ToDo"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "b5c4f4aa114cc4fa",
+    "type": "split",
+    "children": [
+      {
+        "id": "89941877d68ea135",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f0ec4a2930c02736",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "b2b3e33e4d689f9c",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "573a20f4199f07e0",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "617670146d1cc456",
+    "type": "split",
+    "children": [
+      {
+        "id": "a4c14ba7869d85c7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "718024a1c4224c7a",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "ToDo.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for ToDo"
+            }
+          },
+          {
+            "id": "f56fc4e09c26f06c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "ToDo.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from ToDo"
+            }
+          },
+          {
+            "id": "27f7fa04b47ae3ab",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "ab96d793d3d2790a",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "ToDo.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of ToDo"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "e243386779dfabd4",
+  "lastOpenFiles": [
+    "phyto-classifier-webapp/node_modules/gensync/LICENSE",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/types.d.mts.map",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/types.d.mts",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/types.d.cts.map",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/types.d.cts",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/remapping.d.cts.map",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/source-map.d.mts.map",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/remapping.d.mts",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/source-map.d.mts",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/source-map.d.cts.map",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/types/source-map.d.cts",
+    "phyto-classifier-webapp/node_modules/@jridgewell/remapping/README.md",
+    "phyto-classifier-webapp/node_modules/jest/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-loader/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/postcss-flexbugs-fixes/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-flexbugs-fixes/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/pnp-webpack-plugin/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-normalize/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-normalize/LICENSE.md",
+    "phyto-classifier-webapp/node_modules/postcss-normalize/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/@babel/plugin-transform-unicode-property-regex/README.md",
+    "phyto-classifier-webapp/node_modules/color-name/README.md",
+    "phyto-classifier-webapp/node_modules/gopd/README.md",
+    "phyto-classifier-webapp/node_modules/gopd/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/collect-v8-coverage/README.md",
+    "phyto-classifier-webapp/node_modules/collect-v8-coverage/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/dot-case/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-reduce-initial/README.md",
+    "phyto-classifier-webapp/node_modules/postcss-normalize-unicode/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/postcss-normalize-url/CHANGELOG.md",
+    "phyto-classifier-webapp/node_modules/snapdragon-node/README.md",
+    "phyto-classifier-webapp/node_modules/repeat-string/README.md",
+    "phyto-classifier-webapp/node_modules/snapdragon-util/README.md",
+    "phyto-classifier-webapp/node_modules/require-from-string/readme.md",
+    "phyto-classifier-webapp/node_modules/terser/node_modules/source-map/README.md",
+    "phyto-classifier-webapp/node_modules/@jest/reporters/node_modules/source-map/README.md",
+    "phyto-classifier-webapp/node_modules/@jest/core/build/assets/jest_logo.png",
+    "phyto-classifier-webapp/node_modules/renderkid/docs/images/usage.png",
+    "phyto-classifier-webapp/node_modules/renderkid/docs/images/display.png",
+    "phyto-classifier-webapp/node_modules/renderkid/docs/images/bullets-1.png",
+    "phyto-classifier-webapp/node_modules/detect-port-alt/logo.png",
+    "phyto-classifier-webapp/node_modules/growly/example/muffin.png",
+    "phyto-classifier-webapp/node_modules/growly/example/cake.png",
+    "phyto-classifier-webapp/node_modules/psl/browserstack-logo.svg",
+    "phyto-classifier-webapp/node_modules/retry/equation.gif",
+    "phyto-classifier-webapp/node_modules/istanbul-reports/lib/html-spa/assets/sort-arrow-sprite.png"
+  ]
+}
