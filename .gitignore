@@ -1,5 +1,5 @@
 # Ignore data and model folders
-test_data/
-models/
-species_universe/
-encoders/
+# test_data/
+# models/
+# species_universe/
+# encoders/
