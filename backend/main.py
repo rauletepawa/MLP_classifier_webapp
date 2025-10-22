@@ -1,0 +1,207 @@
+# app.py
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+import tensorflow as tf
+import pandas as pd
+import numpy as np
+import pickle
+import io
+import json
+from utils import preprocess_and_vectorize  # your existing function
+
+app = FastAPI()
+
+# Allow local React dev server
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # change to your domain in production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ---- Exact registry using the filenames you provided ----
+MODEL_REGISTRY = {
+    "catalunya_arago": {
+        "habitat": {
+            "model": "models/CAT_ARG_habitat_model_1_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/CAT_ARG_label_encoder_habitat_model_1_20_filtered.pkl",
+            "universe": "species_universes/sp_universe_matriEntreno10.txt",
+        },
+        "association": {
+            "model": "models/xarxa_Catalunya_Arago_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Catalunya_Arago_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/xarxa_Catalunya_Arago_species_universe.txt",
+        },
+    },
+    "andalucia": {
+        "association": {
+            "model": "models/Xarxa_Andalucia_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Andalucia_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_Andalucia_species_universe.txt",
+        }
+    },
+    "balears": {
+        "association": {
+            "model": "models/Xarxa_Balears_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Balears_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_Balears_species_universe.txt",
+        }
+    },
+    "canaries": {
+        "association": {
+            "model": "models/xarxa_canaries_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_canaries_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/xarxa_canaries_species_universe.txt",
+        }
+    },
+    "euskadi_navarra_rioja": {
+        "association": {
+            "model": "models/Xarxa_euskadi_navarra_rioja_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_euskadi_navarra_rioja_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_euskadi_navarra_rioja_species_universe.txt",
+        }
+    },
+    "extremadura_castilla_mancha": {
+        "association": {
+            "model": "models/xarxa_Extremadura_Castilla_mancha_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Extremadura_Castilla_mancha_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/xarxa_Extremadura_Castilla_mancha_species_universe.txt",
+        }
+    },
+    "madrid_castilla_leon": {
+        "association": {
+            "model": "models/Xarxa_Madrid_Castilla_leon_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Madrid_Castilla_leon_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_Madrid_Castilla_leon_species_universe.txt",
+        }
+    },
+    "pirineus": {
+        "association": {
+            "model": "models/Xarxa_Pirineus_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Pirineus_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_Pirineus_species_universe.txt",
+        }
+    },
+    "portugal": {
+        "association": {
+            "model": "models/Xarxa_Portugal_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Portugal_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/Xarxa_Portugal_species_universe.txt",
+        }
+    },
+    "valencia_murcia": {
+        "association": {
+            "model": "models/xarxa_Valencia_murcia_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Valencia_murcia_label_encoder_associacio_model_1_20_filtered.pkl",
+            "universe": "species_universes/xarxa_Valencia_murcia_species_universe.txt",
+        }
+    },
+    # Optional global Spanish association model (if you want a fallback)
+    "espana": {
+        "association": {
+            "model": "models/ESP_model_1_20_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/ESP_label_encoder_ass_model_1_20_filtered.pkl",
+            "universe": "species_universes/universo_sp_releve_SIVIMIA-RED.txt",
+        }
+    },
+}
+
+# Preload models/encoders/universes at startup to avoid reloading every request
+LOADED = {}
+
+
+@app.on_event("startup")
+def startup_load():
+    global LOADED
+    for region_key, targets in MODEL_REGISTRY.items():
+        LOADED[region_key] = {}
+        for ttype, paths in targets.items():
+            # load model
+            model = tf.keras.models.load_model(paths["model"])
+            # load encoder
+            with open(paths["encoder"], "rb") as ef:
+                encoder = pickle.load(ef)
+            # load species universe (I'll assume it's JSON; if it's another format adjust accordingly)
+            # If the species_universe files are plain lists one-per-line, try reading with json.load failing over to simple line parse.
+            universe = None
+            try:
+                with open(paths["universe"], "r", encoding="utf-8") as uf:
+                    universe = json.load(uf)
+            except Exception:
+                # fallback: each line is one species
+                with open(paths["universe"], "r", encoding="utf-8") as uf:
+                    universe = [line.strip() for line in uf if line.strip()]
+            LOADED[region_key][ttype] = {
+                "model": model,
+                "encoder": encoder,
+                "universe": universe,
+            }
+
+
+@app.post("/predict")
+async def predict(
+    region: str = Form(...),  # e.g. "andalucia", "catalunya_arago", "espana"
+    target_type: str = Form(...),  # "association" or "habitat"
+    file: UploadFile = File(...),
+):
+    region = region.lower()
+    target_type = target_type.lower()
+
+    if region not in LOADED:
+        raise HTTPException(status_code=400, detail=f"Unknown region '{region}'")
+    if target_type not in LOADED[region]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"No '{target_type}' model available for region '{region}'",
+        )
+
+    try:
+        model_obj = LOADED[region][target_type]["model"]
+        encoder = LOADED[region][target_type]["encoder"]
+        species_universe = LOADED[region][target_type]["universe"]
+
+        content = (await file.read()).decode("utf-8")
+        df = pd.read_csv(
+            io.StringIO(content),
+            sep=",",
+            header=None,
+            names=["Releve_ID", "Recubrimiento", "Especie_id"],
+        )
+
+        vector_dic, sp_to_remove, indices_dict = preprocess_and_vectorize(
+            df, species_universe
+        )
+        releve_ids = list(vector_dic.keys())
+        if len(releve_ids) == 0:
+            return {"predictions": []}
+
+        vectors = np.array(list(vector_dic.values()))
+        preds = model_obj.predict(vectors)  # shape (n_releves, n_classes)
+        top_idxs = preds.argmax(axis=1)  # top label index
+
+        results = []
+        for i, rid in enumerate(releve_ids):
+            probs = preds[i]
+            top3_idx = np.argsort(probs)[::-1][:3]
+            top3_labels = encoder.inverse_transform(top3_idx)
+            top3_probs = probs[top3_idx]
+
+            result = {
+                "releve_id": rid,
+                "prediction": str(encoder.inverse_transform([top_idxs[i]])[0]),
+                "top_1_probability": round(float(probs[top_idxs[i]]), 4),
+                "top_3": [
+                    {
+                        "label": str(top3_labels[j]),
+                        "probability": round(float(top3_probs[j]), 4),
+                    }
+                    for j in range(len(top3_labels))
+                ],
+            }
+            results.append(result)
+
+        return {"region": region, "target_type": target_type, "predictions": results}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
