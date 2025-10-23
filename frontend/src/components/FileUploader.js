@@ -13,6 +13,7 @@ export default function FileUploader() {
   const [interpreting, setInterpreting] = useState(false);
   const [steps, setSteps] = useState(50); // IG steps
   const [topN, setTopN] = useState(20);   // how many top features to plot
+  const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:8000";
 
   // -------------------------
   // Upload & Predict handler
@@ -138,10 +139,6 @@ export default function FileUploader() {
   // -------------------------
   return (
     <div className="container mt-5">
-      <h3 className="mb-4" style={{ color: "#2C5F2D" }}>
-        Phytosociological Classifier
-      </h3>
-
       <form onSubmit={handleUpload}>
         <div className="row gx-3 gy-2 align-items-center">
           <div className="col-auto" style={{ minWidth: 240 }}>
