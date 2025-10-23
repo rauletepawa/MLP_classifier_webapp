@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 import pickle
 import json
+import matplotlib.pyplot as plt
+import io
+import tensorflow as tf
 
 
 def find_repetition_indices(lst):
@@ -53,3 +56,147 @@ def preprocess_and_vectorize(df, sp_index_dic):
         vector_dic[key] = my_vector
 
     return vector_dic, values_to_remove, indices_dict
+
+
+def make_feature_dfs(mean_attr, feature_names):
+    """Return importance_df, top_positive, top_negative as DataFrames."""
+    importance_df = pd.DataFrame({
+        "feature": list(feature_names),
+        "attribution": mean_attr,
+    })
+    importance_df["abs_attr"] = importance_df["attribution"].abs()
+    importance_df = importance_df.sort_values("abs_attr", ascending=False)
+
+    top_positive = importance_df[importance_df["attribution"] > 0].sort_values(
+        "attribution", ascending=False
+    )
+    top_negative = importance_df[importance_df["attribution"] < 0].sort_values(
+        "attribution", ascending=True
+    )
+
+    return importance_df, top_positive, top_negative
+
+
+def excel_bytes_for_class(importance_df, top_positive, top_negative, class_name):
+    """Return bytes of an Excel file with three sheets for a class."""
+    bio = io.BytesIO()
+    # use openpyxl engine
+    with pd.ExcelWriter(bio, engine="openpyxl") as writer:
+        importance_df.to_excel(
+            writer, sheet_name="All_Features", float_format="%.10f", index=False
+        )
+        top_positive.to_excel(
+            writer, sheet_name="Top_Positive", float_format="%.10f", index=False
+        )
+        top_negative.to_excel(
+            writer, sheet_name="Top_Negative", float_format="%.10f", index=False
+        )
+    bio.seek(0)
+    return bio.getvalue()
+
+
+def plot_topn_png_bytes(importance_df, class_name, top_n=10):
+    """Return PNG bytes for top_n features (positive and negative handled by sorting)."""
+    # use top absolute values but show sign in labels
+    df = (
+        importance_df.copy().head(top_n).sort_values("attribution")
+    )  # ascending so barh looks nice
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.barh(df["feature"], df["attribution"])
+    ax.set_title(f"Top {top_n} features for {class_name}")
+    ax.set_xlabel("Attribution")
+    plt.tight_layout()
+
+    img_bytes = io.BytesIO()
+    fig.savefig(img_bytes, format="png", dpi=200)
+    plt.close(fig)
+    img_bytes.seek(0)
+    return img_bytes.getvalue()
+
+
+def _as_tensor(x, dtype=tf.float32):
+    """Ensure x is a tf.Tensor with proper dtype."""
+    if isinstance(x, np.ndarray):
+        return tf.convert_to_tensor(x, dtype=dtype)
+    if isinstance(x, tf.Tensor):
+        return tf.cast(x, dtype)
+    # handle pandas Series / DataFrame rows
+    try:
+        import pandas as pd
+
+        if isinstance(x, (pd.Series, pd.DataFrame)):
+            return tf.convert_to_tensor(x.values, dtype=dtype)
+    except Exception:
+        pass
+    return tf.convert_to_tensor(np.array(x), dtype=dtype)
+
+
+def integrated_gradients(
+    model, x_input, class_index, steps: int = 50, baseline=None, batch_size: int = 64
+):
+    """
+    Compute Integrated Gradients for a single sample.
+
+    Args:
+      model: a Keras model that returns logits or probabilities with shape (batch, n_classes).
+      x_input: single sample as shape (1, n_features) OR 1-D array of shape (n_features,).
+      class_index: integer index of target class.
+      steps: number of interpolation steps (default 50).
+      baseline: baseline input (same shape as x_input). If None, uses zeros baseline.
+      batch_size: used if interpolations are many; default 64 (not usually needed here).
+
+    Returns:
+      1-D numpy array of attributions (length = n_features).
+    """
+    # Convert input to tensor shape (1, n_features)
+    x = _as_tensor(x_input)
+    if len(x.shape) == 1:
+        x = tf.expand_dims(x, axis=0)  # shape -> (1, n_features)
+    x = tf.cast(x, tf.float32)
+
+    # Baseline
+    if baseline is None:
+        baseline = tf.zeros_like(x)
+    else:
+        baseline = _as_tensor(baseline, dtype=tf.float32)
+        if len(baseline.shape) == 1:
+            baseline = tf.expand_dims(baseline, axis=0)
+
+    # # of interpolation steps (exclude 0 so we don't duplicate baseline twice)
+    # create alphas shape (steps,) from 0..1 inclusive
+    alphas = tf.linspace(0.0, 1.0, steps)
+
+    # Create interpolated inputs: shape (steps, n_features)
+    # x_interp = baseline + alpha * (x - baseline)
+    x_diff = x - baseline
+    # expand x_diff and baseline to broadcast with alphas
+    # baseline: (1, n_features) -> (steps, n_features) by broadcasting
+    alphas_x = tf.reshape(alphas, (steps, 1))  # (steps,1)
+    # interpolated = baseline + alpha * (x - baseline)
+    interpolated = baseline + alphas_x * x_diff  # broadcasting -> (steps, n_features)
+
+    # Compute gradients for all interpolated inputs in one gradient pass
+    with tf.GradientTape() as tape:
+        tape.watch(interpolated)
+        # run the model on the whole batch of interpolated inputs
+        preds = model(interpolated)  # shape (steps, n_classes)
+        # if model returns more than 2 dims, adapt accordingly
+        # pick the scalar output for class_index for each interpolation
+        target_logits = preds[:, int(class_index)]
+
+    grads = tape.gradient(target_logits, interpolated)  # shape (steps, n_features)
+
+    # Some models might return None gradients for some shapes; guard:
+    if grads is None:
+        raise RuntimeError(
+            "Gradient computation returned None. Ensure model's output is connected to input."
+        )
+
+    # Approximate integral: average gradients over alphas (trapezoidal could be used, but average is standard)
+    avg_grads = tf.reduce_mean(grads, axis=0)  # shape (n_features,)
+
+    # Integrated gradients: (x - baseline) * avg_grads
+    integrated_grads = x_diff[0] * avg_grads  # both shape (n_features,)
+    integrated_grads_np = integrated_grads.numpy().reshape(-1)  # 1-D numpy array
+
+    return integrated_grads_np

@@ -1,150 +1,271 @@
+// frontend/src/components/FileUploader.js
 import React, { useState } from "react";
 import axios from "axios";
 
-const FileUploader = () => {
+export default function FileUploader() {
   const [file, setFile] = useState(null);
   const [region, setRegion] = useState("");
   const [targetType, setTargetType] = useState("association");
   const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
 
+  // Interpretability state
+  const [interpreting, setInterpreting] = useState(false);
+  const [steps, setSteps] = useState(50); // IG steps
+  const [topN, setTopN] = useState(20);   // how many top features to plot
+
+  // -------------------------
+  // Upload & Predict handler
+  // -------------------------
   const handleUpload = async (e) => {
     e.preventDefault();
-    
     if (!file || !region || !targetType) {
-        alert("Please select a file, region, and target type.");
-        return;
+      alert("Please select a region, target type and upload a file.");
+      return;
     }
 
-    // 1️⃣ Prepare the form data
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("region", region);
-    formData.append("target_type", targetType);
-
+    setLoading(true);
+    setResults([]);
     try {
-        // 2️⃣ Send request to FastAPI and store results
-        const response = await axios.post(`${process.env.REACT_APP_API_URL}/predict`, formData, {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("region", region);
+      fd.append("target_type", targetType);
+
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/predict`, fd, {
         headers: { "Content-Type": "multipart/form-data" },
-        });
+        timeout: 120000,
+      });
 
-        // 3️⃣ Save API response exactly as returned
-        setResults(response.data.predictions);
-
+      // Save the predictions exactly as returned
+      setResults(res.data.predictions || []);
     } catch (err) {
-        alert("Error: " + (err.response?.data?.detail || err.message));
+      console.error(err);
+      alert("Prediction failed: " + (err.response?.data?.detail || err.message));
+    } finally {
+      setLoading(false);
     }
-};
+  };
 
+  // -------------------------
+  // CSV download (client side)
+  // -------------------------
+  const downloadCSV = () => {
+    if (!results || results.length === 0) {
+      alert("No results to download.");
+      return;
+    }
 
-    const downloadCSV = () => {
-    const headers = ["Releve ID,Prediction,Top1 Probability,Top3"];
-    const rows = results.map((r) =>
-        `${r.releve_id},${r.top_3?.[0]?.label},${r.top_1_probability},"${r.top_3
+    const header = ["Releve ID,Prediction,Top1 Probability,Top3"];
+    const rows = results.map((r) => {
+      const mainPrediction = r.top_3?.[0]?.label ?? r.association ?? r.habitat ?? "N/A";
+      const top1Prob = r.top_1_probability ?? "N/A";
+      const top3Str = (r.top_3 || [])
         .map((t) => `${t.label} (${t.probability})`)
-        .join("; ")}"`
-    );
-    const blob = new Blob([headers.concat(rows).join("\n")], { type: "text/csv" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "predictions.csv";
-    link.click();
-};
+        .join("; ");
+      // Escape fields with quotes to be safe
+      return `${JSON.stringify(r.releve_id)},${JSON.stringify(mainPrediction)},${JSON.stringify(top1Prob)},"${top3Str}"`;
+    });
 
+    const csv = header.concat(rows).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${region}_${targetType}_predictions.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
+  // -------------------------
+  // Download interpretability ZIP (calls /interpret)
+  // -------------------------
+  const downloadInterpretabilityZip = async () => {
+    if (!file || !region || !targetType) {
+      alert("Please select a file, region and target type first.");
+      return;
+    }
 
+    if (!window.confirm("Interpretability may take time. Proceed?")) return;
+
+    setInterpreting(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("region", region);
+      fd.append("target_type", targetType);
+      fd.append("steps", String(steps));
+      fd.append("top_n", String(topN));
+
+      const resp = await fetch(`${process.env.REACT_APP_API_URL}/interpret`, {
+        method: "POST",
+        body: fd,
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(errText || `Server error: ${resp.status}`);
+      }
+
+      const blob = await resp.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${region}_${targetType}_interpretability.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Interpretability error:", err);
+      alert("Interpretability failed: " + (err.message || err));
+    } finally {
+      setInterpreting(false);
+    }
+  };
+
+  // -------------------------
+  // Render
+  // -------------------------
   return (
-  <div className="container mt-5">
-    {/* <h2>Phytosociological Association Classifier</h2> */}
+    <div className="container mt-5">
+      <h3 className="mb-4" style={{ color: "#2C5F2D" }}>
+        Phytosociological Classifier
+      </h3>
 
-    <form onSubmit={handleUpload}>
-        <div className="mb-3">
-            <label>Select region:</label>
+      <form onSubmit={handleUpload}>
+        <div className="row gx-3 gy-2 align-items-center">
+          <div className="col-auto" style={{ minWidth: 240 }}>
+            <label className="form-label">Region</label>
             <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            className="form-select"
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              className="form-select"
             >
-            <option value="">Select Region</option>
-            <option value="catalunya_arago">Catalunya–Aragó</option>
-            <option value="andalucia">Andalucía</option>
-            <option value="balears">Balears</option>
-            <option value="canaries">Canaries</option>
-            <option value="euskadi_navarra_rioja">Euskadi–Navarra–Rioja</option>
-            <option value="extremadura_castilla_mancha">Extremadura–Castilla Mancha</option>
-            <option value="madrid_castilla_leon">Madrid–Castilla León</option>
-            <option value="pirineus">Pirineus</option>
-            <option value="portugal">Portugal</option>
-            <option value="valencia_murcia">Valencia–Murcia</option>
+              <option value="">Select Region</option>
+              <option value="catalunya_arago">Catalunya–Aragó</option>
+              <option value="andalucia">Andalucía</option>
+              <option value="balears">Balears</option>
+              <option value="canaries">Canaries</option>
+              <option value="euskadi_navarra_rioja">Euskadi–Navarra–Rioja</option>
+              <option value="extremadura_castilla_mancha">Extremadura–Castilla Mancha</option>
+              <option value="madrid_castilla_leon">Madrid–Castilla León</option>
+              <option value="pirineus">Pirineus</option>
+              <option value="portugal">Portugal</option>
+              <option value="valencia_murcia">Valencia–Murcia</option>
             </select>
-        </div>
+          </div>
 
-        <div className="mb-3">
+          <div className="col-auto" style={{ minWidth: 260 }}>
+            <label className="form-label">Target</label>
+            <select
+              value={targetType}
+              onChange={(e) => setTargetType(e.target.value)}
+              className="form-select"
+            >
+              <option value="association">Association</option>
+              {region === "catalunya_arago" && <option value="habitat">Habitat</option>}
+            </select>
+          </div>
+
+          <div className="col-auto" style={{ minWidth: 260 }}>
+            <label className="form-label">Upload .txt</label>
             <input
-            type="file"
-            accept=".txt"
-            onChange={(e) => setFile(e.target.files[0])}
-            className="form-control"
+              type="file"
+              accept=".txt,.csv"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="form-control"
             />
-        </div>
+          </div>
 
-        {/* Buttons wrapped in a flex div */}
-        <div className="d-flex gap-2 mb-3">
-            <button type="submit" className="btn btn-primary">
-            Upload and Predict
+          <div className="col-auto d-flex align-items-end" style={{ gap: "8px" }}>
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? "Predicting..." : "Upload and Predict"}
             </button>
 
             {results.length > 0 && (
-            <button
-                type="button"
-                onClick={downloadCSV}
-                className="btn btn-success"
-            >
+              <button type="button" className="btn btn-success" onClick={downloadCSV}>
                 Download CSV
-            </button>
+              </button>
             )}
+          </div>
+
+          {/* Interpretability controls beside the main buttons */}
+          <div className="col-auto d-flex align-items-end" style={{ gap: "8px", marginLeft: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <label className="form-label mb-0">IG steps</label>
+              <input
+                type="number"
+                min="1"
+                value={steps}
+                onChange={(e) => setSteps(Number(e.target.value))}
+                className="form-control form-control-sm"
+                style={{ width: 80 }}
+              />
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <label className="form-label mb-0">Top N</label>
+              <input
+                type="number"
+                min="1"
+                value={topN}
+                onChange={(e) => setTopN(Number(e.target.value))}
+                className="form-control form-control-sm"
+                style={{ width: 80 }}
+              />
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-outline-success"
+              onClick={downloadInterpretabilityZip}
+              disabled={interpreting || !file || !region || !targetType}
+            >
+              {interpreting ? "Running interpretability..." : "Download Interpretability"}
+            </button>
+          </div>
         </div>
-        </form>
+      </form>
 
-
-{/* 👇 Replace your existing table with the card */}
-    {results.length > 0 && (
-      <div className="card mt-4">
-        <div className="card-header bg-success text-white">
-          Predictions
+      {/* Results card */}
+      {results.length > 0 && (
+        <div className="card mt-4">
+          <div className="card-header bg-success text-white">Predictions</div>
+          <div className="card-body">
+            <div style={{ overflowX: "auto" }}>
+              <table className="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Releve ID</th>
+                    <th>Prediction</th>
+                    <th>Top 1 Probability</th>
+                    <th>Top 3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((r) => (
+                    <tr key={r.releve_id}>
+                      <td>{r.releve_id}</td>
+                      <td>{r.top_3?.[0]?.label ?? r.association ?? r.habitat ?? "N/A"}</td>
+                      <td>{r.top_1_probability ?? "N/A"}</td>
+                      <td>
+                        {(r.top_3 || []).map((t, i) => (
+                          <div key={i}>
+                            {t.label} ({t.probability})
+                          </div>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <div className="card-body">
-          <table className="table table-striped">
-            <thead>
-              <tr>
-                <th>Releve ID</th>
-                <th>Prediction</th>
-                <th>Top 1 Probability</th>
-                <th>Top 3</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map((r) => (
-                <tr key={r.releve_id}>
-                  <td>{r.releve_id}</td>
-                  <td>{r.top_3?.[0]?.label ?? "N/A"}</td>
-                  <td>{r.top_1_probability ?? "N/A"}</td>
-                  <td>
-                    {r.top_3.map((t, i) => (
-                      <div key={i}>
-                        {t.label} ({t.probability})
-                      </div>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-
-        </div>
-      </div>
-    )}
-  </div>
-);
-};
-export default FileUploader;
+      )}
+    </div>
+  );
+}

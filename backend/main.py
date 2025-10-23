@@ -7,7 +7,20 @@ import numpy as np
 import pickle
 import io
 import json
-from utils import preprocess_and_vectorize  # your existing function
+
+# near the top of main.py
+from utils import (
+    preprocess_and_vectorize,
+    integrated_gradients,
+    make_feature_dfs,
+    excel_bytes_for_class,
+    plot_topn_png_bytes,
+)
+
+import zipfile
+from fastapi.responses import StreamingResponse
+from tempfile import TemporaryDirectory
+
 
 app = FastAPI()
 
@@ -205,3 +218,126 @@ async def predict(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/interpret")
+async def interpret(
+    region: str = Form(...),
+    target_type: str = Form(...),
+    file: UploadFile = File(...),
+    steps: int = Form(50),
+    top_n: int = Form(15),
+):
+    """
+    Run Integrated Gradients per predicted class on the uploaded file and return a ZIP
+    with Excel (3 sheets) and PNG for each class found in the predictions.
+    """
+    region = region.lower()
+    target_type = target_type.lower()
+
+    if region not in LOADED:
+        raise HTTPException(status_code=400, detail=f"Unknown region '{region}'")
+    if target_type not in LOADED[region]:
+        raise HTTPException(
+            status_code=400, detail=f"No '{target_type}' model for region '{region}'"
+        )
+
+    model_obj = LOADED[region][target_type]["model"]
+    encoder = LOADED[region][target_type]["encoder"]
+    species_universe = LOADED[region][target_type]["universe"]
+
+    # read uploaded content and parse into DataFrame
+    content = (await file.read()).decode("utf-8")
+    df = pd.read_csv(
+        io.StringIO(content),
+        sep=",",
+        header=None,
+        names=["Releve_ID", "Recubrimiento", "Especie_id"],
+    )
+
+    # vectorize as in predict
+    vector_dic, sp_to_remove, indices_dict = preprocess_and_vectorize(
+        df, species_universe
+    )
+    if len(vector_dic) == 0:
+        raise HTTPException(
+            status_code=400, detail="No releves found after preprocessing."
+        )
+
+    # Build X_vector DataFrame and numpy array for the model
+    releve_ids = list(vector_dic.keys())
+    vectors = np.array(list(vector_dic.values()))  # shape (n_samples, n_features)
+
+    # try to get feature names: if species_universe is a list and matches length
+    try:
+        feature_names = species_universe
+        if len(feature_names) != vectors.shape[1]:
+            # fallback: use indices_dict keys or generic names
+            feature_names = [f"f{i}" for i in range(vectors.shape[1])]
+    except Exception:
+        feature_names = [f"f{i}" for i in range(vectors.shape[1])]
+
+    # get model predictions to group samples by predicted class
+    preds = model_obj.predict(vectors)
+    pred_classes = preds.argmax(axis=1)  # integer class indices
+
+    # prepare in-memory zip
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        # iterate over unique predicted classes present in this upload
+        unique_classes = np.unique(pred_classes)
+        for class_idx in unique_classes:
+            # find sample indices predicted as this class
+            sample_idxs = np.where(pred_classes == class_idx)[0]
+            if sample_idxs.size == 0:
+                continue
+
+            # compute IG for each sample of this predicted class
+            all_attrs = []
+            for si in sample_idxs:
+                # build a 1 x features array or DataFrame depending on your integrated_gradients implementation
+                sample_vector = vectors[si : si + 1]  # keep shape (1, n_features)
+                # integrated_gradients should accept model, sample_vector, class_idx, steps and return numpy array of length n_features
+                attr = integrated_gradients(
+                    model_obj, sample_vector, int(class_idx), steps=steps
+                )
+                # ensure 1D
+                attr = np.array(attr).reshape(-1)
+                all_attrs.append(attr)
+
+            if len(all_attrs) == 0:
+                continue
+
+            all_attrs_array = np.vstack(all_attrs)  # (n_samples_for_class, n_features)
+            mean_attr = np.mean(all_attrs_array, axis=0)  # (n_features,)
+
+            # Build DataFrames and produce excel + png for this class
+            class_name = str(encoder.inverse_transform([int(class_idx)])[0])
+            importance_df, top_positive, top_negative = make_feature_dfs(
+                mean_attr, feature_names
+            )
+
+            # Excel bytes
+            excel_bytes = excel_bytes_for_class(
+                importance_df, top_positive, top_negative, class_name
+            )
+            excel_filename = f"{class_name}_feature_importance.xlsx"
+            zf.writestr(f"excels/{excel_filename}", excel_bytes)
+
+            # PNG bytes
+            png_bytes = plot_topn_png_bytes(importance_df, class_name, top_n=top_n)
+            png_filename = f"{class_name}_top{top_n}_features.png"
+            zf.writestr(f"figures/{png_filename}", png_bytes)
+
+        # optionally include a README
+        readme = (
+            "This archive contains interpretability outputs generated by Integrated Gradients.\n"
+            "For each predicted class in the uploaded file, there is an Excel (3 sheets) and a PNG.\n"
+        )
+        zf.writestr("README.txt", readme)
+
+    zip_buffer.seek(0)
+    headers = {
+        "Content-Disposition": f"attachment; filename=interpretability_{region}_{target_type}.zip"
+    }
+    return StreamingResponse(zip_buffer, media_type="application/zip", headers=headers)
