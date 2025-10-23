@@ -27,4 +27,5 @@ RUN grep -v -E "^(numpy|scipy|pandas|scikit-learn)==" requirements.docker.txt | 
 # Copy the backend source
 COPY . .
 
+EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
