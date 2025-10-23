@@ -200,3 +200,36 @@ def integrated_gradients(
     integrated_grads_np = integrated_grads.numpy().reshape(-1)  # 1-D numpy array
 
     return integrated_grads_np
+
+
+def lookup_readable_name(label, thesaurus):
+    """
+    Try to map model label to a readable name using THESAURUS.
+    Tries:
+      - exact string match
+      - int(label) -> string match (e.g. "0012" vs "12")
+      - zero-pad to 4 digits ("12" -> "0012")
+    Returns None if no mapping found.
+    """
+
+    if label is None:
+        return None
+    lab_str = str(label)
+    # exact
+    if lab_str in thesaurus:
+        return thesaurus[lab_str]
+    # try plain int (if label like "0012" -> "12")
+    try:
+        lab_int = int(lab_str)
+        if str(lab_int) in thesaurus:
+            return thesaurus[str(lab_int)]
+    except Exception:
+        pass
+    # try zero-pad 4
+    try:
+        z4 = lab_str.zfill(4)
+        if z4 in thesaurus:
+            return thesaurus[z4]
+    except Exception:
+        pass
+    return None

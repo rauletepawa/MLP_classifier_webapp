@@ -7,6 +7,7 @@ import numpy as np
 import pickle
 import io
 import json
+import os
 
 # near the top of main.py
 from utils import (
@@ -15,6 +16,7 @@ from utils import (
     make_feature_dfs,
     excel_bytes_for_class,
     plot_topn_png_bytes,
+    lookup_readable_name,
 )
 
 import zipfile
@@ -123,6 +125,21 @@ MODEL_REGISTRY = {
 # Preload models/encoders/universes at startup to avoid reloading every request
 LOADED = {}
 
+# load global thesaurus (mapping code -> readable name)
+THESAURUS = {}
+# ✅ Load thesaurus globally
+THESAURUS_PATH = os.path.join("encoders", "association_thesaurus.json")
+
+try:
+    with open(THESAURUS_PATH, "r", encoding="utf-8") as f:
+        THESAURUS = json.load(f)
+        # normalize keys to strings
+        THESAURUS = {str(k).strip(): v.strip() for k, v in THESAURUS.items()}
+    print(f"✅ Loaded thesaurus from {THESAURUS_PATH} ({len(THESAURUS)} entries)")
+except Exception as ex:
+    THESAURUS = {}  # ✅ define it no matter what!
+    print(f"⚠️ Failed to load thesaurus from {THESAURUS_PATH}: {ex}")
+
 
 @app.on_event("startup")
 def startup_load():
@@ -203,10 +220,14 @@ async def predict(
             result = {
                 "releve_id": rid,
                 "prediction": str(encoder.inverse_transform([top_idxs[i]])[0]),
+                "name": lookup_readable_name(
+                    str(encoder.inverse_transform([top_idxs[i]])[0]), THESAURUS
+                ),
                 "top_1_probability": round(float(probs[top_idxs[i]]), 4),
                 "top_3": [
                     {
                         "label": str(top3_labels[j]),
+                        "name": lookup_readable_name(str(top3_labels[j]), THESAURUS),
                         "probability": round(float(top3_probs[j]), 4),
                     }
                     for j in range(len(top3_labels))

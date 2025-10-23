@@ -56,15 +56,22 @@ export default function FileUploader() {
       return;
     }
 
-    const header = ["Releve ID,Prediction,Top1 Probability,Top3"];
+    const header = ["Releve ID,Prediction Code,Readable Name,Top1 Probability,Top3"];
     const rows = results.map((r) => {
       const mainPrediction = r.top_3?.[0]?.label ?? r.association ?? r.habitat ?? "N/A";
+      const readableName = r.name ?? r.top_3?.[0]?.name ?? "N/A";
       const top1Prob = r.top_1_probability ?? "N/A";
+
       const top3Str = (r.top_3 || [])
-        .map((t) => `${t.label} (${t.probability})`)
+        .map((t) => {
+          const label = t.label ?? "N/A";
+          const name = t.name ?? "";
+          return name ? `${label} (${t.probability})` : `${label} (${t.probability})`;
+        })
         .join("; ");
-      // Escape fields with quotes to be safe
-      return `${JSON.stringify(r.releve_id)},${JSON.stringify(mainPrediction)},${JSON.stringify(top1Prob)},"${top3Str}"`;
+
+      // Escape fields safely
+      return `${JSON.stringify(r.releve_id)},${JSON.stringify(mainPrediction)},${JSON.stringify(readableName)},${JSON.stringify(top1Prob)},"${top3Str}"`;
     });
 
     const csv = header.concat(rows).join("\n");
@@ -240,7 +247,8 @@ export default function FileUploader() {
                 <thead>
                   <tr>
                     <th>Releve ID</th>
-                    <th>Prediction</th>
+                    <th>Prediction Code</th>
+                    <th>Readable Name</th>
                     <th>Top 1 Probability</th>
                     <th>Top 3</th>
                   </tr>
@@ -250,6 +258,7 @@ export default function FileUploader() {
                     <tr key={r.releve_id}>
                       <td>{r.releve_id}</td>
                       <td>{r.top_3?.[0]?.label ?? r.association ?? r.habitat ?? "N/A"}</td>
+                      <td>{r.name}</td>
                       <td>{r.top_1_probability ?? "N/A"}</td>
                       <td>
                         {(r.top_3 || []).map((t, i) => (
