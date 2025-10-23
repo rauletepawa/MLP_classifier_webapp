@@ -3,3 +3,9 @@
 - [x] Descargar excel
 - [ ] Imagenes interpretación
 - [ ] Traducción pasarela
+
+install docker
+
+docker-compose build  
+
+docker-compose up  
