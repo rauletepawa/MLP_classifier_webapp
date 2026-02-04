@@ -13,15 +13,44 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ToDo.md",
+                "file": "Models Performance.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ToDo"
+              "title": "Models Performance"
+            }
+          },
+          {
+            "id": "88923562eb25819b",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Models Performance.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Models Performance"
+            }
+          },
+          {
+            "id": "c535d8d44ca0e92d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Models Performance.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Models Performance"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -169,19 +198,20 @@
       "bases:Create new base": false
     }
   },
-  "active": "e243386779dfabd4",
+  "active": "c535d8d44ca0e92d",
   "lastOpenFiles": [
+    "readme.md",
+    "ToDo.md",
+    "backend/__pycache__/main.cpython-311.pyc.132686006573968",
+    "backend/species_universes/Xarxa_Galicia_Asturias-Cantabria_species_universe.txt",
+    "backend/models/Xarxa_Galicia_Asturias-Cantabria_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+    "backend/encoders/Xarxa_Galicia_Asturias-Cantabria_label_encoder_associacio_model_1_10_filtered.pkl",
     "backend/test_data/test_data_long.txt",
     "backend/test_data/test_data_CAT_ARG.txt",
     "backend/species_universes/Xarxa_Pirineus_species_universe.txt",
     "backend/species_universes/xarxa_Valencia_murcia_species_universe.txt",
     "backend/species_universes/Xarxa_Portugal_species_universe.txt",
     "backend/species_universes/Xarxa_Madrid_Castilla_leon_species_universe.txt",
-    "backend/species_universes/xarxa_Extremadura_Castilla_mancha_species_universe.txt",
-    "backend/species_universes/Xarxa_euskadi_navarra_rioja_species_universe.txt",
-    "backend/species_universes/xarxa_Catalunya_Arago_species_universe.txt",
-    "backend/species_universes/Xarxa_Balears_species_universe.txt",
-    "backend/species_universes/xarxa_canaries_species_universe.txt",
     "phyto-classifier-webapp/node_modules/es-abstract/README.md",
     "phyto-classifier-webapp/node_modules/es-abstract/CHANGELOG.md",
     "phyto-classifier-webapp/node_modules/postcss/node_modules/source-map/CHANGELOG.md",
@@ -206,7 +236,6 @@
     "phyto-classifier-webapp/node_modules/is-map/README.md",
     "phyto-classifier-webapp/node_modules/is-map/CHANGELOG.md",
     "phyto-classifier-webapp/node_modules/@bcoe/v8-coverage/dist/lib/README.md",
-    "phyto-classifier-webapp/node_modules/@bcoe/v8-coverage/dist/lib/LICENSE.md",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_white_magnify.png",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_word.png",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_world.png",

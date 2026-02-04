@@ -44,80 +44,87 @@ MODEL_REGISTRY = {
             "universe": "species_universes/sp_universe_matriEntreno10.txt",
         },
         "association": {
-            "model": "models/xarxa_Catalunya_Arago_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/xarxa_Catalunya_Arago_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/xarxa_Catalunya_Arago_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Catalunya_Arago_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/xarxa_Catalunya_Arago_species_universe.txt",
         },
     },
     "andalucia": {
         "association": {
-            "model": "models/Xarxa_Andalucia_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_Andalucia_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_Andalucia_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Andalucia_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_Andalucia_species_universe.txt",
         }
     },
     "balears": {
         "association": {
-            "model": "models/Xarxa_Balears_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_Balears_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_Balears_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Balears_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_Balears_species_universe.txt",
         }
     },
     "canaries": {
         "association": {
-            "model": "models/xarxa_canaries_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/xarxa_canaries_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/xarxa_canaries_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_canaries_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/xarxa_canaries_species_universe.txt",
         }
     },
     "euskadi_navarra_rioja": {
         "association": {
-            "model": "models/Xarxa_euskadi_navarra_rioja_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_euskadi_navarra_rioja_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_euskadi_navarra_rioja_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_euskadi_navarra_rioja_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_euskadi_navarra_rioja_species_universe.txt",
         }
     },
     "extremadura_castilla_mancha": {
         "association": {
-            "model": "models/xarxa_Extremadura_Castilla_mancha_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/xarxa_Extremadura_Castilla_mancha_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/xarxa_Extremadura_Castilla_mancha_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Extremadura_Castilla_mancha_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/xarxa_Extremadura_Castilla_mancha_species_universe.txt",
         }
     },
     "madrid_castilla_leon": {
         "association": {
-            "model": "models/Xarxa_Madrid_Castilla_leon_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_Madrid_Castilla_leon_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_Madrid_Castilla_leon_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Madrid_Castilla_leon_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_Madrid_Castilla_leon_species_universe.txt",
         }
     },
     "pirineus": {
         "association": {
-            "model": "models/Xarxa_Pirineus_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_Pirineus_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_Pirineus_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Pirineus_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_Pirineus_species_universe.txt",
         }
     },
     "portugal": {
         "association": {
-            "model": "models/Xarxa_Portugal_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/Xarxa_Portugal_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/Xarxa_Portugal_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Portugal_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/Xarxa_Portugal_species_universe.txt",
         }
     },
     "valencia_murcia": {
         "association": {
-            "model": "models/xarxa_Valencia_murcia_model_1_associacio_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/xarxa_Valencia_murcia_label_encoder_associacio_model_1_20_filtered.pkl",
+            "model": "models/xarxa_Valencia_murcia_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/xarxa_Valencia_murcia_label_encoder_associacio_model_1_10_filtered.pkl",
             "universe": "species_universes/xarxa_Valencia_murcia_species_universe.txt",
         }
     },
-    # Optional global Spanish association model (if you want a fallback)
-    "espana": {
+    "asturias-cantabria-galicia": {
         "association": {
-            "model": "models/ESP_model_1_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/ESP_label_encoder_ass_model_1_20_filtered.pkl",
-            "universe": "species_universes/universo_sp_releve_SIVIMIA-RED.txt",
+            "model": "models/Xarxa_Galicia_Asturias-Cantabria_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Galicia_Asturias-Cantabria_label_encoder_associacio_model_1_10_filtered.pkl",
+            "universe": "species_universes/Xarxa_Galicia_Asturias-Cantabria_species_universe.txt",
+        }
+    },
+    # Global Spanish association model (if you want a fallback)
+    "iberia": {
+        "association": {
+            "model": "models/Xarxa_Iberia_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Iberia_label_encoder_associacio_model_1_10_filtered.pkl",
+            "universe": "species_universes/Xarxa_Iberia_species_universe.txt",
         }
     },
 }
