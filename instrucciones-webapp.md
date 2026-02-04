@@ -146,7 +146,8 @@ species_universes/
 backend/
 ├── main.py                 # API endpoints
 ├── utils.py                # Funciones de procesamiento y ML
-├── requirements.txt        # Dependencias Python
+├── pyproject.toml          # Dependencias Python (uv)
+├── uv.lock                 # Lockfile de dependencias
 ├── Dockerfile             # Contenedor backend
 ├── models/                # Modelos .h5 (23 archivos)
 ├── encoders/              # Label encoders .pkl + thesaurus.json
@@ -436,7 +437,7 @@ docker-compose.yml
 1. Instala dependencias sistema (build-essential, openblas, curl)
 2. Instala `uv` para gestionar dependencias
 3. Instala numpy, scipy, pandas, scikit-learn primero
-4. Instala resto de requirements.docker.txt
+4. Sincroniza dependencias desde `uv.lock`
 5. Copia código backend completo
 6. Expone puerto 8000
 7. CMD: `uvicorn main:app --host 0.0.0.0 --port 8000`
@@ -490,8 +491,14 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 cd backend
 uv venv venv
 venv\Scripts\activate
-uv pip install -r requirements.txt
+uv sync
 uvicorn main:app --reload
+```
+
+**Añadir dependencia**:
+```bash
+cd backend
+uv add <paquete>
 ```
 
 **Frontend**:

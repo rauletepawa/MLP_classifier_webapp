@@ -22,10 +22,16 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 
 ```
 
-### 3. Install requirements
+### 3. Install dependencies
 
 ```
-uv pip install -r requirements.txt
+uv sync
+```
+
+### 4. Add a new dependency
+
+```
+uv add <package>
 ```
 
 

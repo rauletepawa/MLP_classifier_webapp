@@ -132,13 +132,13 @@ The backend's `preprocess_and_vectorize` (in `utils.py`) converts these rows int
 
 - Base image: `python:3.x-slim` (or other).
     
-- Installs system dependencies, installs `uv`, copies `requirements.txt` and runs `uv pip install -r requirements.txt`.
+- Installs system dependencies, installs `uv`, copies `pyproject.toml`/`uv.lock` and runs `uv sync --system --frozen`.
     
 - Copies backend source (models, encoders, species_universes, `main.py`, `utils.py`).
     
 - Default command: `uvicorn main:app --host 0.0.0.0 --port 8000`
     
-- **Tip**: use `tensorflow-cpu` in `requirements.txt` if you don't need GPU.
+- **Tip**: use `tensorflow-cpu` in `pyproject.toml` if you don't need GPU.
     
 
 ### `frontend/Dockerfile` (multi-stage recommended)
