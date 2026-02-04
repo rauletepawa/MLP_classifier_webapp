@@ -1,7 +1,13 @@
+### 0. Install uv (once)
+
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
 ### 1. Creating environment
 
 ```
-python -m venv venv
+uv venv venv
 ```
 
 ### 2. Activate envirionment
@@ -19,7 +25,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 ### 3. Install requirements
 
 ```
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 ```
 
 

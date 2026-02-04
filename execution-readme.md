@@ -132,7 +132,7 @@ The backend's `preprocess_and_vectorize` (in `utils.py`) converts these rows int
 
 - Base image: `python:3.x-slim` (or other).
     
-- Installs system dependencies, copies `requirements.txt` and runs `pip install -r requirements.txt`.
+- Installs system dependencies, installs `uv`, copies `requirements.txt` and runs `uv pip install -r requirements.txt`.
     
 - Copies backend source (models, encoders, species_universes, `main.py`, `utils.py`).
     

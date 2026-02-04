@@ -159,6 +159,7 @@ export default function FileUploader() {
               <option value="pirineus">Pirineus</option>
               <option value="portugal">Portugal</option>
               <option value="valencia_murcia">Valencia–Murcia</option>
+              <option value="asturias-cantabria-galicia">Asturias–Cantabria–Galicia</option>
               <option value="iberia">Global Model Spain</option>
             </select>
           </div>

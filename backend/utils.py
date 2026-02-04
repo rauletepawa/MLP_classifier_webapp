@@ -132,7 +132,7 @@ def _as_tensor(x, dtype=tf.float32):
 
 
 def integrated_gradients(
-    model, x_input, class_index, steps: int = 50, baseline=None, batch_size: int = 64
+    model, x_input, class_index, steps: int = 10, baseline=None, batch_size: int = 64
 ):
     """
     Compute Integrated Gradients for a single sample.

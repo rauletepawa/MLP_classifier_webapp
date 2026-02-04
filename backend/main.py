@@ -112,6 +112,13 @@ MODEL_REGISTRY = {
             "universe": "species_universes/xarxa_Valencia_murcia_species_universe.txt",
         }
     },
+    "asturias-cantabria-galicia": {
+        "association": {
+            "model": "models/Xarxa_Galicia_Asturias-Cantabria_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/Xarxa_Galicia_Asturias-Cantabria_label_encoder_associacio_model_1_10_filtered.pkl",
+            "universe": "species_universes/Xarxa_Galicia_Asturias-Cantabria_species_universe.txt",
+        }
+    },
     # Global Spanish association model (if you want a fallback)
     "iberia": {
         "association": {
