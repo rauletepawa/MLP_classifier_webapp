@@ -5,15 +5,37 @@ import axios from "axios";
 export default function FileUploader() {
   const [file, setFile] = useState(null);
   const [region, setRegion] = useState("");
-  const [targetType, setTargetType] = useState("association");
+  const [targetType, setTargetType] = useState("association_10");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // Interpretability state
   const [interpreting, setInterpreting] = useState(false);
-  const [steps, setSteps] = useState(50); // IG steps
-  const [topN, setTopN] = useState(20);   // how many top features to plot
+  const [steps, setSteps] = useState(10); // IG steps
+  const [topN, setTopN] = useState(10);   // how many top features to plot
   const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:8000";
+
+  const TARGET_LABELS = {
+    association_10: "Association",
+    association: "Association",
+    habitat: "Habitat",
+    aliance: "Aliance",
+  };
+
+  const TARGETS_BY_REGION = {
+    catalunya_arago: ["association_10", "habitat", "aliance"],
+    andalucia: ["association_10", "aliance"],
+    balears: ["association_10", "aliance"],
+    canaries: ["association_10", "aliance"],
+    euskadi_navarra_rioja: ["association_10", "aliance"],
+    extremadura_castilla_mancha: ["association_10", "aliance"],
+    madrid_castilla_leon: ["association_10", "aliance"],
+    pirineus: ["association_10", "aliance"],
+    portugal: ["association_10", "aliance"],
+    valencia_murcia: ["association_10", "aliance"],
+    galicia_asturias_cantabria: ["association_10", "aliance"],
+    iberia: ["association_10", "aliance"],
+  };
 
   // -------------------------
   // Upload & Predict handler
@@ -145,7 +167,14 @@ export default function FileUploader() {
             <label className="form-label">Region</label>
             <select
               value={region}
-              onChange={(e) => setRegion(e.target.value)}
+              onChange={(e) => {
+                const nextRegion = e.target.value;
+                setRegion(nextRegion);
+                const allowedTargets = TARGETS_BY_REGION[nextRegion] || [];
+                if (allowedTargets.length > 0 && !allowedTargets.includes(targetType)) {
+                  setTargetType(allowedTargets[0]);
+                }
+              }}
               className="form-select"
             >
               <option value="">Select Region</option>
@@ -159,7 +188,7 @@ export default function FileUploader() {
               <option value="pirineus">Pirineus</option>
               <option value="portugal">Portugal</option>
               <option value="valencia_murcia">Valencia–Murcia</option>
-              <option value="asturias-cantabria-galicia">Asturias–Cantabria–Galicia</option>
+              <option value="galicia_asturias_cantabria">Galicia–Asturias–Cantabria</option>
               <option value="iberia">Global Model Spain</option>
             </select>
           </div>
@@ -171,8 +200,12 @@ export default function FileUploader() {
               onChange={(e) => setTargetType(e.target.value)}
               className="form-select"
             >
-              <option value="association">Association</option>
-              {region === "catalunya_arago" && <option value="habitat">Habitat</option>}
+              <option value="">Select target</option>
+              {(TARGETS_BY_REGION[region] || []).map((target) => (
+                <option key={target} value={target}>
+                  {TARGET_LABELS[target] || target}
+                </option>
+              ))}
             </select>
           </div>
 
