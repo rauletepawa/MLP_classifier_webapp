@@ -21,7 +21,6 @@ from utils import (
 
 import zipfile
 from fastapi.responses import StreamingResponse
-from tempfile import TemporaryDirectory
 
 
 app = FastAPI()
@@ -203,8 +202,48 @@ LOADED = {}
 
 # load global thesaurus (mapping code -> readable name)
 THESAURUS = {}
-# ✅ Load thesaurus globally
+ALIANCE_THESAURUS = {}
+
+# ✅ Load association thesaurus globally
 THESAURUS_PATH = os.path.join("encoders", "associations", "association_thesaurus.json")
+
+
+def _load_inline_mapping(path_value: str) -> dict:
+    mapping = {}
+    try:
+        with open(path_value, "r", encoding="utf-8") as f:
+            content = f.read()
+    except Exception:
+        return {}
+
+    # Try fast regex extraction first (handles JSON-ish files without commas)
+    try:
+        import re
+
+        for key, value in re.findall(r'"([^"]+)"\s*:\s*"([^"]*)"', content):
+            key = key.strip().lstrip("\ufeff")
+            if key:
+                mapping[key.upper()] = value.strip()
+        if mapping:
+            return mapping
+    except Exception:
+        pass
+
+    # Fallback: line-by-line parsing
+    for raw_line in content.splitlines():
+        line = raw_line.strip().rstrip(",")
+        if not line or line in ("{", "}"):
+            continue
+        if ":" not in line:
+            continue
+        key_part, value_part = line.split(":", 1)
+        key = key_part.strip().strip('"').strip("'").strip().lstrip("\ufeff")
+        value = value_part.strip().rstrip(",").strip().strip('"').strip("'").strip()
+        if key:
+            mapping[key.upper()] = value
+
+    return mapping
+
 
 try:
     with open(THESAURUS_PATH, "r", encoding="utf-8") as f:
@@ -215,6 +254,18 @@ try:
 except Exception as ex:
     THESAURUS = {}  # ✅ define it no matter what!
     print(f"⚠️ Failed to load thesaurus from {THESAURUS_PATH}: {ex}")
+
+# ✅ Load aliances thesaurus (file uses inline mapping style)
+ALIANCE_THESAURUS_PATH = os.path.join("encoders", "aliances", "tesaureAliaSIVIM.txt")
+try:
+    ALIANCE_THESAURUS = _load_inline_mapping(ALIANCE_THESAURUS_PATH)
+    print(
+        f"✅ Loaded aliances thesaurus from {ALIANCE_THESAURUS_PATH} "
+        f"({len(ALIANCE_THESAURUS)} entries)"
+    )
+except Exception as ex:
+    ALIANCE_THESAURUS = {}
+    print(f"⚠️ Failed to load aliances thesaurus from {ALIANCE_THESAURUS_PATH}: {ex}")
 
 
 def _normalize_region(region_value: str) -> str:
@@ -287,6 +338,8 @@ async def predict(
         encoder = LOADED[region][target_type]["encoder"]
         species_universe = LOADED[region][target_type]["universe"]
 
+        thesaurus = ALIANCE_THESAURUS if target_type == "aliance" else THESAURUS
+
         content = (await file.read()).decode("utf-8")
         df = pd.read_csv(
             io.StringIO(content),
@@ -317,13 +370,13 @@ async def predict(
                 "releve_id": rid,
                 "prediction": str(encoder.inverse_transform([top_idxs[i]])[0]),
                 "name": lookup_readable_name(
-                    str(encoder.inverse_transform([top_idxs[i]])[0]), THESAURUS
+                    str(encoder.inverse_transform([top_idxs[i]])[0]), thesaurus
                 ),
                 "top_1_probability": round(float(probs[top_idxs[i]]), 4),
                 "top_3": [
                     {
                         "label": str(top3_labels[j]),
-                        "name": lookup_readable_name(str(top3_labels[j]), THESAURUS),
+                        "name": lookup_readable_name(str(top3_labels[j]), thesaurus),
                         "probability": round(float(top3_probs[j]), 4),
                     }
                     for j in range(len(top3_labels))
@@ -382,7 +435,6 @@ async def interpret(
         )
 
     # Build X_vector DataFrame and numpy array for the model
-    releve_ids = list(vector_dic.keys())
     vectors = np.array(list(vector_dic.values()))  # shape (n_samples, n_features)
 
     # try to get feature names: if species_universe is a list and matches length

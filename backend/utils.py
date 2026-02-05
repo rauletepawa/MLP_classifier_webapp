@@ -214,15 +214,31 @@ def lookup_readable_name(label, thesaurus):
 
     if label is None:
         return None
-    lab_str = str(label)
+    lab_str = str(label).strip()
+    lab_upper = lab_str.upper()
     # exact
     if lab_str in thesaurus:
         return thesaurus[lab_str]
+    if lab_upper in thesaurus:
+        return thesaurus[lab_upper]
+    # try stripping leading "L" (aliances codes often use L000)
+    if lab_str.startswith("L") and lab_str[1:] in thesaurus:
+        return thesaurus[lab_str[1:]]
+    if lab_upper.startswith("L") and lab_upper[1:] in thesaurus:
+        return thesaurus[lab_upper[1:]]
     # try plain int (if label like "0012" -> "12")
     try:
-        lab_int = int(lab_str)
+        lab_int = int(lab_str.lstrip("L").lstrip("l"))
         if str(lab_int) in thesaurus:
             return thesaurus[str(lab_int)]
+        # try aliances-style code with L prefix and 3 digits
+        l3 = f"L{str(lab_int).zfill(3)}"
+        if l3 in thesaurus:
+            return thesaurus[l3]
+        # also allow 4 digits after L in case of extended codes
+        l4 = f"L{str(lab_int).zfill(4)}"
+        if l4 in thesaurus:
+            return thesaurus[l4]
     except Exception:
         pass
     # try zero-pad 4
@@ -230,6 +246,13 @@ def lookup_readable_name(label, thesaurus):
         z4 = lab_str.zfill(4)
         if z4 in thesaurus:
             return thesaurus[z4]
+        # try aliances-style code with L prefix and 3 digits
+        l3 = f"L{lab_str.zfill(3)}"
+        if l3 in thesaurus:
+            return thesaurus[l3]
+        l4 = f"L{lab_str.zfill(4)}"
+        if l4 in thesaurus:
+            return thesaurus[l4]
     except Exception:
         pass
     return None
