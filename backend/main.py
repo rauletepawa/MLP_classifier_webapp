@@ -201,19 +201,27 @@ for _region, _targets in MODEL_REGISTRY.items():
 LOADED = {}
 
 # load global thesaurus (mapping code -> readable name)
+BASE_DIR = os.path.dirname(__file__)
 THESAURUS = {}
 ALIANCE_THESAURUS = {}
 
 # ✅ Load association thesaurus globally
-THESAURUS_PATH = os.path.join("encoders", "associations", "association_thesaurus.json")
+THESAURUS_PATH = os.path.join(
+    BASE_DIR, "encoders", "associations", "association_thesaurus.json"
+)
 
 
 def _load_inline_mapping(path_value: str) -> dict:
     mapping = {}
-    try:
-        with open(path_value, "r", encoding="utf-8") as f:
-            content = f.read()
-    except Exception:
+    content = None
+    for encoding in ("utf-8", "utf-8-sig", "cp1252", "latin-1"):
+        try:
+            with open(path_value, "r", encoding=encoding) as f:
+                content = f.read()
+            break
+        except Exception:
+            continue
+    if content is None:
         return {}
 
     # Try fast regex extraction first (handles JSON-ish files without commas)
@@ -256,7 +264,9 @@ except Exception as ex:
     print(f"⚠️ Failed to load thesaurus from {THESAURUS_PATH}: {ex}")
 
 # ✅ Load aliances thesaurus (file uses inline mapping style)
-ALIANCE_THESAURUS_PATH = os.path.join("encoders", "aliances", "tesaureAliaSIVIM.txt")
+ALIANCE_THESAURUS_PATH = os.path.join(
+    BASE_DIR, "encoders", "aliances", "tesaureAliaSIVIM.txt"
+)
 try:
     ALIANCE_THESAURUS = _load_inline_mapping(ALIANCE_THESAURUS_PATH)
     print(
