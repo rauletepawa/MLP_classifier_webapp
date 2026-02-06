@@ -185,6 +185,13 @@ MODEL_REGISTRY = {
             "universe": "species_universes/aliances/xarxa_Iberia_Aliances_species_universe.txt",
         },
     },
+    "spain": {
+        "aliance": {
+            "model": "models/aliances/xarxa_Iberia_Aliances_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/aliances/xarxa_Iberia_Aliances_label_encoder_associacio_model_1_10_filtered.pkl",
+            "universe": "species_universes/aliances/xarxa_Iberia_Aliances_species_universe.txt",
+        },
+    },
 }
 
 # Backwards-compatible alias for regions using hyphens
