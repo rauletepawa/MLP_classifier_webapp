@@ -38,9 +38,9 @@ app.add_middleware(
 MODEL_REGISTRY = {
     "catalunya_arago": {
         "habitat": {
-            "model": "models/habitats/CAT_ARG_habitat_model_1_20_filtered_van_der_marel_85_trained.h5",
-            "encoder": "encoders/habitats/CAT_ARG_label_encoder_habitat_model_1_20_filtered.pkl",
-            "universe": "species_universes/habitats/xarxa_Catalunya_Arago_species_universe.txt",
+            "model": "models/habitats/CAT_ARG_habitat_model_1_10_filtered_van_der_marel_85_trained.h5",
+            "encoder": "encoders/habitats/CAT_ARG_label_encoder_habitat_model_1_10_filtered.pkl",
+            "universe": "species_universes/associations/sp_universe_matriEntreno10.txt",
         },
         "association_10": {
             "model": "models/associations/xarxa_Catalunya_Arago_model_1_associacio_10_filtered_van_der_marel_85_trained.h5",
