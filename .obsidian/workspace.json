@@ -167,6 +167,8 @@
   },
   "active": "c95b47104156dd3f",
   "lastOpenFiles": [
+    "backend/__pycache__/main.cpython-311.pyc.123622624009680",
+    "backend/__pycache__/main.cpython-311.pyc.140426102873552",
     "backend/models/habitats/CAT_ARG_habitat_model_1_10_filtered_van_der_marel_85_trained.h5",
     "Models Performance.md",
     "backend/encoders/associations/Xarxa_Iberia_label_encoder_associacio_model_1_10_filtered.pkl",
@@ -179,8 +181,6 @@
     "backend/encoders/Xarxa_Galicia_Asturias-Cantabria_label_encoder_associacio_model_1_10_filtered.pkl",
     "backend/test_data/test_data_long.txt",
     "backend/test_data/test_data_CAT_ARG.txt",
-    "backend/species_universes/Xarxa_Pirineus_species_universe.txt",
-    "backend/species_universes/xarxa_Valencia_murcia_species_universe.txt",
     "phyto-classifier-webapp/node_modules/es-abstract/README.md",
     "phyto-classifier-webapp/node_modules/es-abstract/CHANGELOG.md",
     "phyto-classifier-webapp/node_modules/postcss/node_modules/source-map/CHANGELOG.md",

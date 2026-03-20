@@ -449,7 +449,7 @@ async def interpret(
 
     # try to get feature names: if species_universe is a list and matches length
     try:
-        feature_names = species_universe
+        feature_names = [str(f).replace("_", " ") for f in species_universe]
         if len(feature_names) != vectors.shape[1]:
             # fallback: use indices_dict keys or generic names
             feature_names = [f"f{i}" for i in range(vectors.shape[1])]
@@ -491,7 +491,9 @@ async def interpret(
             mean_attr = np.mean(all_attrs_array, axis=0)  # (n_features,)
 
             # Build DataFrames and produce excel + png for this class
-            class_name = str(encoder.inverse_transform([int(class_idx)])[0])
+            class_name = str(encoder.inverse_transform([int(class_idx)])[0]).replace(
+                "_", " "
+            )
             importance_df, top_positive, top_negative = make_feature_dfs(
                 mean_attr, feature_names
             )
