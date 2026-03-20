@@ -167,6 +167,7 @@
   },
   "active": "c95b47104156dd3f",
   "lastOpenFiles": [
+    "backend/models/habitats/CAT_ARG_habitat_model_1_10_filtered_van_der_marel_85_trained.h5",
     "Models Performance.md",
     "backend/encoders/associations/Xarxa_Iberia_label_encoder_associacio_model_1_10_filtered.pkl",
     "backend/encoders/associations/encoder.pkl",
@@ -202,7 +203,6 @@
     "phyto-classifier-webapp/node_modules/prelude-ls/README.md",
     "phyto-classifier-webapp/node_modules/prelude-ls/CHANGELOG.md",
     "phyto-classifier-webapp/node_modules/is-map/README.md",
-    "phyto-classifier-webapp/node_modules/is-map/CHANGELOG.md",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_white_magnify.png",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_word.png",
     "phyto-classifier-webapp/node_modules/serve-index/public/icons/page_world.png",
